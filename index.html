@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sedotan Gunung - Download Video dan Audio dari Link</title>
-<meta name="description" content="Tempel link video publik, pilih kualitas atau audio, lalu download. Gratis tanpa iklan.">
+<meta name="description" content="Download video publik TikTok, Instagram, dan X, atau audio MP3-nya. Gratis tanpa iklan.">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#17100d;color:#fff7ed}
 a{color:#fdba74}.wrap{max-width:760px;margin:0 auto;padding:16px 14px 48px}
@@ -21,8 +21,8 @@ button:disabled{opacity:.55}.ghost{background:#3b1d12;border:1px solid #9a3412}
 .result{border:1px solid #ea580c;border-radius:16px;padding:14px;margin-top:12px;background:#1c110c;word-break:break-word}
 .small{color:#d6c2b2;font-size:14px;line-height:1.6}.hist-item{padding:10px 0;border-bottom:1px solid #431407;word-break:break-all}
 .hist-item b{color:#fdba74}details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:#fdba74}
-#turnstileBox{display:flex;justify-content:center;margin-top:12px}video{width:100%;border-radius:12px;margin-top:10px;background:#000}
-</style><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script></head>
+video{width:100%;border-radius:12px;margin-top:10px;background:#000}
+</style></head>
 <body><div class="wrap">
 <header class="hero"><h1>Sedotan Gunung</h1><p class="tag">Tempel link, gunungnya meletus, filenya turun.</p>
 <svg class="volcano" viewBox="0 0 520 230" role="img" aria-label="Gunung meletus">
@@ -38,20 +38,12 @@ button:disabled{opacity:.55}.ghost{background:#3b1d12;border:1px solid #9a3412}
 <label for="url">Link video atau audio publik</label>
 <input id="url" type="url" inputmode="url" placeholder="Tempel link di sini" autocomplete="off">
 <div><span class="chip" id="platform">Platform belum terdeteksi</span></div>
-<div class="row"><div><label for="mode">Ambil apa</label><select id="mode"><option value="auto">Video plus suara</option><option value="audio">Audio saja</option><option value="mute">Video tanpa suara</option></select></div>
-<div><label for="quality">Kualitas video</label><select id="quality"><option>144</option><option>240</option><option>360</option><option>480</option><option selected>720</option><option>1080</option><option>1440</option><option>2160</option><option value="max">Paling tinggi</option></select></div></div>
-<div class="row"><div><label for="audioFormat">Format audio</label><select id="audioFormat"><option value="mp3">MP3</option><option value="m4a">M4A</option><option value="opus">Opus</option><option value="wav">WAV</option></select></div>
-<div><label for="codec">Codec video YouTube</label><select id="codec"><option value="h264">H264, paling kompatibel</option><option value="av1">AV1</option><option value="vp9">VP9</option></select></div></div>
-<details><summary>Potong momen tertentu (opsional)</summary>
-<p class="small">Isi detik mulai dan selesai, maksimal 120 detik. Potongan dibuat di browser kamu secara realtime setelah file diambil, hasilnya WebM. Kalau browser menolak mengambil file untuk dipotong, download utuhnya tetap tersedia.</p>
-<div class="row"><div><label for="trimStart">Mulai detik</label><input id="trimStart" type="number" min="0" placeholder="contoh 90"></div>
-<div><label for="trimEnd">Selesai detik</label><input id="trimEnd" type="number" min="1" placeholder="contoh 150"></div></div></details>
-<button id="go">Sedot Sekarang</button><button class="ghost" id="salin" type="button">Salin Link untuk Aplikasi Sedotan</button><button class="ghost" id="contoh" type="button">Coba Contoh TikTok</button><div id="turnstileBox"></div>
+<label for="mode">Ambil apa</label><select id="mode"><option value="auto">Video plus suara</option><option value="audio">Audio saja (MP3)</option></select>
+<button id="go">Sedot Sekarang</button><button class="ghost" id="salin" type="button">Salin Link untuk Aplikasi Sedotan</button><button class="ghost" id="contoh" type="button">Coba Contoh TikTok</button>
 <p id="status" aria-live="polite"></p><div id="results"></div></main>
 
 <section class="card"><h2>Batas versi web, jujur saja</h2>
-<p class="small">Web ini statis tanpa server sendiri. Ia meminta bantuan instance publik Cobalt yang sedang hidup, jadi hasil bisa berubah sewaktu waktu. Konten privat, terkunci login, dan DRM tidak bisa diambil. YouTube kadang menolak instance publik dan meminta login, itu di luar kendali web ini. Kualitas yang keluar mengikuti yang disediakan sumber dan instance, ukuran file hanya tampil bila server memberitahunya. Aplikasi Android Sedotan memakai yt-dlp langsung di HP sehingga biasanya lebih kuat daripada versi web ini. Hanya download konten publik yang memang boleh kamu simpan.</p>
-<p class="small">Platform yang dicoba: YouTube, TikTok, Instagram, Facebook, X, Threads, Reddit, Pinterest, SoundCloud, dan situs publik lain yang didukung Cobalt.</p></section>
+<p class="small">Yang terbukti jalan di web ini hanya TikTok, Instagram, dan X untuk konten publik. Platform lain dihapus dari web ini karena jalur publiknya gagal saat dites, pakai aplikasi Sedotan di HP untuk platform lain. Konten privat dan DRM tidak bisa. Hanya download konten publik yang memang boleh kamu simpan.</p></section>
 
 <section class="card"><h2>Riwayat di HP ini</h2>
 <label for="search">Cari riwayat</label><input id="search" type="search" placeholder="Cari judul, platform, atau link">
@@ -60,49 +52,24 @@ button:disabled{opacity:.55}.ghost{background:#3b1d12;border:1px solid #9a3412}
 <footer class="small" style="margin-top:18px;text-align:center">Terinspirasi aplikasi Sedotan. Mesin web memakai <a href="https://github.com/imputnet/cobalt" rel="noopener">Cobalt</a>, aplikasi Androidnya memakai yt-dlp. Tanpa iklan.</footer>
 </div>
 <script>
-const INSTANCES=[
-{name:"xenon",base:"https://rue-cobalt.xenon.zone",turnstile:null},
-{name:"canine",base:"https://cobalt-omega.canine.tools",discover:true},
-{name:"meowing",base:"https://eulogy-c.meowing.de",discover:true},
-{name:"cloudwaddie",base:"https://download.cloudwaddie.com",discover:true},
-{name:"rpkiinval",base:"https://api.cobalt.rpkiinval.id",discover:true},
-{name:"hackclub",base:"https://api.cobalt.hackclub.com",discover:true},
-{name:"kittycat",base:"https://cobaltapi.kittycat.boo",turnstile:"0x4AAAAAACunB4xgqgqs1DBe"},
-{name:"melon",base:"https://melon.clxxped.lol",discover:true}];
-const $=id=>document.getElementById(id),jwtCache={};
+const INSTANCES=[{name:"xenon",base:"https://rue-cobalt.xenon.zone"}];
+const $=id=>document.getElementById(id);
 function detect(u){try{const h=new URL(u).hostname.replace(/^www\.|^m\./,"");
-const map=[["youtube.com","YouTube"],["youtu.be","YouTube"],["tiktok.com","TikTok"],["instagram.com","Instagram"],["facebook.com","Facebook"],["fb.watch","Facebook"],["x.com","X"],["twitter.com","X"],["threads.net","Threads"],["reddit.com","Reddit"],["redd.it","Reddit"],["pinterest.","Pinterest"],["pin.it","Pinterest"],["soundcloud.com","SoundCloud"],["twitch.tv","Twitch"],["vimeo.com","Vimeo"],["bilibili.com","Bilibili"],["dailymotion.com","Dailymotion"],["snapchat.com","Snapchat"],["bsky.app","Bluesky"]];
+const map=[["tiktok.com","TikTok"],["instagram.com","Instagram"],["x.com","X"],["twitter.com","X"]];
 for(const [k,v] of map)if(h.includes(k))return v;return h;}catch{return "Platform belum terdeteksi";}}
 function extractUrl(raw){const m=String(raw||"").match(/https?:\/\/[^\s"'<>]+/i);let u=m?m[0]:String(raw||"").trim();
 u=u.replace(/[),.;]+$/,"");if(u&&!/^https?:\/\//i.test(u)&&/\./.test(u))u="https://"+u;return u;}
 $("url").addEventListener("input",()=>$("platform").textContent=detect(extractUrl($("url").value)));
 $("salin").onclick=async()=>{const u=extractUrl($("url").value);if(!u){setStatus("Tempel link dulu, baru salin untuk aplikasi Sedotan di HP.");return;}
-try{await navigator.clipboard.writeText(u);setStatus("Link tersalin. Buka aplikasi Sedotan di HP, tempel linknya di sana. Jalur aplikasi memakai yt-dlp dan lebih kuat untuk YouTube.");}
+try{await navigator.clipboard.writeText(u);setStatus("Link tersalin. Buka aplikasi Sedotan di HP, tempel linknya di sana. Jalur aplikasi memakai yt-dlp dan bisa platform lain.");}
 catch(e){$("url").value=u;$("url").select();setStatus("Salin otomatis ditolak browser. Link sudah terpilih, tahan lalu pilih Salin, terus tempel di aplikasi Sedotan.");}};
 $("contoh").onclick=()=>{$("url").value="https://www.tiktok.com/@tiktok/video/7106594312292453675";$("platform").textContent="TikTok";$("go").click();};
-function payload(url,quality){return{url,videoQuality:quality||$("quality").value,downloadMode:$("mode").value,audioFormat:$("audioFormat").value,youtubeVideoCodec:$("codec").value,filenameStyle:"pretty",tiktokFullAudio:true,allowH265:true};}
+function payload(url){return{url,downloadMode:$("mode").value,audioFormat:"mp3",filenameStyle:"pretty",tiktokFullAudio:true};}
 async function fetchJson(url,opts,timeout=45000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);
 try{const r=await fetch(url,{...opts,signal:c.signal});return{r,d:await r.json().catch(()=>({}))};}finally{clearTimeout(t);}}
-function turnstileToken(sitekey){return new Promise((resolve,reject)=>{
-if(!window.turnstile)return reject(new Error("verifikasi belum siap"));
-$("turnstileBox").innerHTML="";
-window.turnstile.render("#turnstileBox",{sitekey,callback:resolve,"error-callback":()=>reject(new Error("verifikasi gagal")),"expired-callback":()=>reject(new Error("verifikasi kedaluwarsa"))});
-setTimeout(()=>reject(new Error("verifikasi terlalu lama atau ditolak untuk alamat web ini")),45000);});}
-async function authFor(inst){
-if(jwtCache[inst.name]&&jwtCache[inst.name].exp>Date.now())return jwtCache[inst.name].token;
-let sitekey=inst.turnstile;
-if(inst.discover){const{d}=await fetchJson(inst.base+"/",{headers:{Accept:"application/json"}},15000);
-sitekey=d&&d.cobalt&&d.cobalt.turnstileSitekey;if(!sitekey)return null;}
-if(!sitekey)return null;
-setStatus("Instance "+inst.name+" meminta verifikasi manusia. Selesaikan kotak verifikasi bila muncul.");
-const token=await turnstileToken(sitekey);
-const{r,d}=await fetchJson(inst.base+"/session",{method:"POST",headers:{Accept:"application/json","cf-turnstile-response":token}});
-if(!r.ok||!d.token)throw new Error("sesi ditolak");
-jwtCache[inst.name]={token:d.token,exp:Date.now()+((d.exp||600)-30)*1000};$("turnstileBox").innerHTML="";return d.token;}
-async function tryInstance(inst,url,quality){
+async function tryInstance(inst,url){
 const headers={Accept:"application/json","Content-Type":"application/json"};
-const jwt=await authFor(inst);if(jwt)headers.Authorization="Bearer "+jwt;
-const{r,d}=await fetchJson(inst.base+"/",{method:"POST",headers,body:JSON.stringify(payload(url,quality))});
+const{r,d}=await fetchJson(inst.base+"/",{method:"POST",headers,body:JSON.stringify(payload(url))});
 if(d&&["tunnel","redirect","picker","local-processing"].includes(d.status))return d;
 throw new Error(d&&d.error&&d.error.code?d.error.code:"HTTP "+r.status);}
 function setStatus(s){$("status").textContent=s;}
@@ -134,24 +101,6 @@ const list=h.filter(x=>!q||JSON.stringify(x).toLowerCase().includes(q));
 $("history").innerHTML=list.length?list.map(x=>'<div class="hist-item"><b>'+esc(x.platform)+"</b> "+esc(x.filename||x.url)+'<br><span class="small">'+esc(x.when)+" - "+esc(x.url)+"</span></div>").join(""):'<p class="small">Belum ada riwayat yang cocok.</p>';}
 $("search").addEventListener("input",renderHistory);
 $("clearHistory").onclick=()=>{localStorage.removeItem("sedotanGunungHistory");renderHistory();};renderHistory();
-async function trimInBrowser(fileUrl,start,end,box){const dur=end-start;
-if(!(dur>0)||dur>120)throw new Error("potongan harus 1 sampai 120 detik");
-setStatus("Mengambil file untuk dipotong. Proses potong berjalan realtime selama "+dur+" detik.");
-const resp=await fetch(fileUrl);if(!resp.ok)throw new Error("file tidak bisa diambil untuk dipotong");
-const blob=await resp.blob(),v=document.createElement("video");
-v.src=URL.createObjectURL(blob);v.controls=true;v.playsInline=true;box.appendChild(v);
-await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=rej;});
-if(start>=v.duration)throw new Error("detik mulai melewati durasi video "+Math.floor(v.duration)+" detik");
-v.currentTime=start;await new Promise(res=>v.onseeked=res);
-const stream=v.captureStream?v.captureStream():v.mozCaptureStream();
-const rec=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus":"video/webm"});
-const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
-const done=new Promise(res=>rec.onstop=res);rec.start(250);await v.play();
-await new Promise(res=>setTimeout(res,dur*1000));v.pause();rec.stop();await done;
-const out=new Blob(chunks,{type:"video/webm"}),a=document.createElement("a");
-a.className="dl";a.href=URL.createObjectURL(out);a.download="potongan-sedotan-gunung.webm";
-a.textContent="Download Potongan WebM ("+fmtSize(out.size)+")";box.appendChild(a);
-setStatus("Potongan selesai dibuat di browser.");}
 async function showResult(d,sourceUrl,platform){
 let items=[];
 if(d.status==="picker")items=d.picker;
@@ -166,11 +115,8 @@ box.innerHTML="<b>"+esc(name)+"</b><div class='small'>Ketuk Download File, file 
 const b=document.createElement("button");b.textContent="Download File";b.onclick=()=>downloadBlob(item.url,name,b);box.appendChild(b);
 const o=document.createElement("a");o.className="dl ghost";o.href=item.url;o.target="_blank";o.rel="noopener";o.textContent="Buka File";box.appendChild(o);
 $("results").appendChild(box);
-saveHistory({platform,filename:name,url:sourceUrl,when:new Date().toLocaleString("id-ID")});
-const ts=$("trimStart").value,te=$("trimEnd").value;
-if(ts!==""&&te!==""&&items.length===1){try{await trimInBrowser(item.url,Number(ts),Number(te),box);}
-catch(e){setStatus("Download utuh siap. Potong gagal: "+e.message);}}}}
-function plainError(code){const map={"error.api.youtube.login":"YouTube menolak jalur publik untuk video ini, biasanya Shorts atau video tertentu. Coba video YouTube lain, atau pakai aplikasi Sedotan di HP.",
+saveHistory({platform,filename:name,url:sourceUrl,when:new Date().toLocaleString("id-ID")});}}
+function plainError(code){const map={
 "error.api.fetch.empty":"link tidak terbaca, pastikan kontennya publik dan linknya lengkap",
 "error.api.fetch.critical":"platform menolak diambil dari jalur publik",
 "error.api.fetch.short_link":"link pendek tidak bisa dibuka, buka dulu di aplikasinya lalu salin link panjangnya",
@@ -182,16 +128,14 @@ if(!/^https?:\/\//i.test(url)){setStatus("Tempel link dulu ya, boleh sekalian te
 $("url").value=url;
 const platform=detect(url);$("platform").textContent=platform;
 $("go").disabled=true;$("results").innerHTML="";const errors=[];
-const attempts=platform==="YouTube"?[...INSTANCES.slice(1,6).map(inst=>({inst})),{inst:INSTANCES[0]},{inst:INSTANCES[0],quality:"360"}]:[{inst:INSTANCES[0]},{inst:INSTANCES[0],quality:"360"},...INSTANCES.slice(1).map(inst=>({inst}))];
-const seen=new Set();
-for(const at of attempts){const key=at.inst.name+(at.quality||"");
-if(seen.has(key))continue;seen.add(key);
-if(at.quality&&$("quality").value==="360")continue;
-try{setStatus("Mencoba jalur "+at.inst.name+(at.quality?" kualitas 360p":"")+" untuk "+platform+"...");
-const d=await tryInstance(at.inst,url,at.quality);
+if(!["TikTok","Instagram","X"].includes(platform)){setStatus("Platform ini sudah dihapus dari web karena tidak terbukti jalan. Yang jalan hanya TikTok, Instagram, dan X. Untuk link ini pakai tombol Salin Link lalu tempel di aplikasi Sedotan di HP.");$("go").disabled=false;return;}
+const attempts=[{inst:INSTANCES[0]}];
+for(const at of attempts){
+try{setStatus("Mencoba jalur "+at.inst.name+" untuk "+platform+"...");
+const d=await tryInstance(at.inst,url);
 setStatus("Berhasil lewat jalur "+at.inst.name+". Ketuk Download File di bawah.");
 await showResult(d,url,platform);$("go").disabled=false;return;}
-catch(e){errors.push(at.inst.name+(at.quality?" 360p":"")+": "+plainError(e.message));}}
-setStatus("Belum berhasil untuk link ini.\n"+errors.join("\n")+(platform==="YouTube"?"\nJujur saja, YouTube sering menolak semua jalur web publik tanpa login, jadi web ini tidak bisa menjanjikan YouTube selalu jalan. Ketuk Salin Link untuk Aplikasi Sedotan, lalu tempel di aplikasi Sedotan di HP yang memakai yt-dlp langsung.":"\nCoba tombol Coba Contoh TikTok untuk memastikan webnya jalan. Aplikasi Android Sedotan memakai yt-dlp langsung di HP dan biasanya lebih kuat."));
+catch(e){errors.push(at.inst.name+": "+plainError(e.message));}}
+setStatus("Belum berhasil untuk link ini.\n"+errors.join("\n")+"\nCoba tombol Coba Contoh TikTok untuk memastikan webnya jalan, atau salin link ke aplikasi Sedotan di HP.");
 $("go").disabled=false;};
 </script></body></html>
