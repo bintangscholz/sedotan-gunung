@@ -46,7 +46,7 @@ button:disabled{opacity:.55}.ghost{background:#3b1d12;border:1px solid #9a3412}
 <p class="small">Isi detik mulai dan selesai, maksimal 120 detik. Potongan dibuat di browser kamu secara realtime setelah file diambil, hasilnya WebM. Kalau browser menolak mengambil file untuk dipotong, download utuhnya tetap tersedia.</p>
 <div class="row"><div><label for="trimStart">Mulai detik</label><input id="trimStart" type="number" min="0" placeholder="contoh 90"></div>
 <div><label for="trimEnd">Selesai detik</label><input id="trimEnd" type="number" min="1" placeholder="contoh 150"></div></div></details>
-<button id="go">Sedot Sekarang</button><div id="turnstileBox"></div>
+<button id="go">Sedot Sekarang</button><button class="ghost" id="contoh" type="button">Coba Contoh TikTok</button><div id="turnstileBox"></div>
 <p id="status" aria-live="polite"></p><div id="results"></div></main>
 
 <section class="card"><h2>Batas versi web, jujur saja</h2>
@@ -63,21 +63,24 @@ button:disabled{opacity:.55}.ghost{background:#3b1d12;border:1px solid #9a3412}
 const INSTANCES=[
 {name:"xenon",base:"https://rue-cobalt.xenon.zone",turnstile:null},
 {name:"kittycat",base:"https://cobaltapi.kittycat.boo",turnstile:"0x4AAAAAACunB4xgqgqs1DBe"},
-{name:"squair",base:"https://cobaltapi.squair.xyz",discover:true},
-{name:"melon",base:"https://melon.clxxped.lol",discover:true}];
+{name:"melon",base:"https://melon.clxxped.lol",discover:true},
+{name:"squair",base:"https://cobaltapi.squair.xyz",discover:true}];
 const $=id=>document.getElementById(id),jwtCache={};
 function detect(u){try{const h=new URL(u).hostname.replace(/^www\.|^m\./,"");
 const map=[["youtube.com","YouTube"],["youtu.be","YouTube"],["tiktok.com","TikTok"],["instagram.com","Instagram"],["facebook.com","Facebook"],["fb.watch","Facebook"],["x.com","X"],["twitter.com","X"],["threads.net","Threads"],["reddit.com","Reddit"],["redd.it","Reddit"],["pinterest.","Pinterest"],["pin.it","Pinterest"],["soundcloud.com","SoundCloud"],["twitch.tv","Twitch"],["vimeo.com","Vimeo"],["bilibili.com","Bilibili"],["dailymotion.com","Dailymotion"],["snapchat.com","Snapchat"],["bsky.app","Bluesky"]];
 for(const [k,v] of map)if(h.includes(k))return v;return h;}catch{return "Platform belum terdeteksi";}}
-$("url").addEventListener("input",()=>$("platform").textContent=detect($("url").value.trim()));
-function payload(url){return{url,videoQuality:$("quality").value,downloadMode:$("mode").value,audioFormat:$("audioFormat").value,youtubeVideoCodec:$("codec").value,filenameStyle:"pretty",tiktokFullAudio:true,allowH265:true};}
+function extractUrl(raw){const m=String(raw||"").match(/https?:\/\/[^\s"'<>]+/i);let u=m?m[0]:String(raw||"").trim();
+u=u.replace(/[),.;]+$/,"");if(u&&!/^https?:\/\//i.test(u)&&/\./.test(u))u="https://"+u;return u;}
+$("url").addEventListener("input",()=>$("platform").textContent=detect(extractUrl($("url").value)));
+$("contoh").onclick=()=>{$("url").value="https://www.tiktok.com/@tiktok/video/7106594312292453675";$("platform").textContent="TikTok";$("go").click();};
+function payload(url,quality){return{url,videoQuality:quality||$("quality").value,downloadMode:$("mode").value,audioFormat:$("audioFormat").value,youtubeVideoCodec:$("codec").value,filenameStyle:"pretty",tiktokFullAudio:true,allowH265:true};}
 async function fetchJson(url,opts,timeout=45000){const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);
 try{const r=await fetch(url,{...opts,signal:c.signal});return{r,d:await r.json().catch(()=>({}))};}finally{clearTimeout(t);}}
 function turnstileToken(sitekey){return new Promise((resolve,reject)=>{
 if(!window.turnstile)return reject(new Error("verifikasi belum siap"));
 $("turnstileBox").innerHTML="";
 window.turnstile.render("#turnstileBox",{sitekey,callback:resolve,"error-callback":()=>reject(new Error("verifikasi gagal")),"expired-callback":()=>reject(new Error("verifikasi kedaluwarsa"))});
-setTimeout(()=>reject(new Error("verifikasi terlalu lama")),90000);});}
+setTimeout(()=>reject(new Error("verifikasi terlalu lama atau ditolak untuk alamat web ini")),60000);});}
 async function authFor(inst){
 if(jwtCache[inst.name]&&jwtCache[inst.name].exp>Date.now())return jwtCache[inst.name].token;
 let sitekey=inst.turnstile;
@@ -89,18 +92,32 @@ const token=await turnstileToken(sitekey);
 const{r,d}=await fetchJson(inst.base+"/session",{method:"POST",headers:{Accept:"application/json","cf-turnstile-response":token}});
 if(!r.ok||!d.token)throw new Error("sesi ditolak");
 jwtCache[inst.name]={token:d.token,exp:Date.now()+((d.exp||600)-30)*1000};$("turnstileBox").innerHTML="";return d.token;}
-async function tryInstance(inst,url){
+async function tryInstance(inst,url,quality){
 const headers={Accept:"application/json","Content-Type":"application/json"};
 const jwt=await authFor(inst);if(jwt)headers.Authorization="Bearer "+jwt;
-const{r,d}=await fetchJson(inst.base+"/",{method:"POST",headers,body:JSON.stringify(payload(url))});
+const{r,d}=await fetchJson(inst.base+"/",{method:"POST",headers,body:JSON.stringify(payload(url,quality))});
 if(d&&["tunnel","redirect","picker","local-processing"].includes(d.status))return d;
 throw new Error(d&&d.error&&d.error.code?d.error.code:"HTTP "+r.status);}
 function setStatus(s){$("status").textContent=s;}
 function fmtSize(n){if(!n)return"";const u=["B","KB","MB","GB"];let i=0;while(n>=1024&&i<3){n/=1024;i++;}return n.toFixed(i?1:0)+" "+u[i];}
-async function probeSize(url){
-try{const r=await fetch(url,{method:"HEAD"}),n=Number(r.headers.get("content-length"));if(n)return fmtSize(n);}catch{}
-try{const r=await fetch(url,{headers:{Range:"bytes=0-0"}}),cr=r.headers.get("content-range");
-if(cr&&cr.includes("/"))return fmtSize(Number(cr.split("/")[1]));}catch{}return"";}
+async function downloadBlob(url,name,btn){
+btn.disabled=true;const label=btn.textContent;
+try{const r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);
+const total=Number(r.headers.get("content-length")||r.headers.get("estimated-content-length")||0);
+let blob;
+if(r.body&&r.body.getReader){const reader=r.body.getReader(),chunks=[];let got=0;
+while(true){const{done,value}=await reader.read();if(done)break;chunks.push(value);got+=value.length;
+btn.textContent="Mengunduh "+fmtSize(got)+(total?" dari "+fmtSize(total):"")+"...";}
+blob=new Blob(chunks,{type:r.headers.get("content-type")||"application/octet-stream"});}
+else blob=await r.blob();
+if(!blob.size)throw new Error("file kosong");
+const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+btn.textContent="Terunduh "+fmtSize(blob.size)+", ketuk lagi bila perlu";
+setStatus("File "+name+" ("+fmtSize(blob.size)+") sudah diunduh. Cek folder Download di HP kamu.");}
+catch(e){btn.textContent=label;setStatus("Unduh langsung gagal ("+e.message+"). Pakai tombol Buka File, lalu simpan dari sana.");}
+btn.disabled=false;}
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function saveHistory(item){const h=JSON.parse(localStorage.getItem("sedotanGunungHistory")||"[]");
 h.unshift(item);localStorage.setItem("sedotanGunungHistory",JSON.stringify(h.slice(0,100)));renderHistory();}
@@ -129,27 +146,45 @@ a.className="dl";a.href=URL.createObjectURL(out);a.download="potongan-sedotan-gu
 a.textContent="Download Potongan WebM ("+fmtSize(out.size)+")";box.appendChild(a);
 setStatus("Potongan selesai dibuat di browser.");}
 async function showResult(d,sourceUrl,platform){
-const items=d.status==="picker"?d.picker:[{url:d.url,filename:d.filename}];$("results").innerHTML="";
+let items=[];
+if(d.status==="picker")items=d.picker;
+else if(d.status==="local-processing"&&Array.isArray(d.tunnel))items=d.tunnel.map(u=>({url:u,filename:d.output&&d.output.filename}));
+else items=[{url:d.url,filename:d.filename}];
+items=items.filter(x=>x&&x.url);
+if(!items.length)throw new Error("instance tidak memberi file");
+$("results").innerHTML="";
 for(const item of items){const box=document.createElement("div");box.className="result";
-const name=item.filename||("file-"+platform.toLowerCase());
-box.innerHTML="<b>"+esc(name)+"</b><div class='small size'>Ukuran belum diketahui</div>";
-const a=document.createElement("a");a.className="dl";a.href=item.url;a.download=name;a.rel="noopener";a.textContent="Download File";box.appendChild(a);
+const name=item.filename||("sedotan-gunung-"+platform.toLowerCase()+".mp4");
+box.innerHTML="<b>"+esc(name)+"</b><div class='small'>Ketuk Download File, file disimpan ke folder Download.</div>";
+const b=document.createElement("button");b.textContent="Download File";b.onclick=()=>downloadBlob(item.url,name,b);box.appendChild(b);
 const o=document.createElement("a");o.className="dl ghost";o.href=item.url;o.target="_blank";o.rel="noopener";o.textContent="Buka File";box.appendChild(o);
 $("results").appendChild(box);
-probeSize(item.url).then(s=>{if(s)box.querySelector(".size").textContent="Ukuran sekitar "+s;});
 saveHistory({platform,filename:name,url:sourceUrl,when:new Date().toLocaleString("id-ID")});
 const ts=$("trimStart").value,te=$("trimEnd").value;
 if(ts!==""&&te!==""&&items.length===1){try{await trimInBrowser(item.url,Number(ts),Number(te),box);}
 catch(e){setStatus("Download utuh siap. Potong gagal: "+e.message);}}}}
-$("go").onclick=async()=>{const url=$("url").value.trim();
-if(!/^https?:\/\//i.test(url)){setStatus("Tempel link lengkap yang diawali https dulu ya.");return;}
+function plainError(code){const map={"error.api.youtube.login":"YouTube menolak jalur publik untuk video ini, biasanya Shorts atau video tertentu. Coba video YouTube lain, atau pakai aplikasi Sedotan di HP.",
+"error.api.fetch.empty":"link tidak terbaca, pastikan kontennya publik dan linknya lengkap",
+"error.api.fetch.critical":"platform menolak diambil dari jalur publik",
+"error.api.fetch.short_link":"link pendek tidak bisa dibuka, buka dulu di aplikasinya lalu salin link panjangnya",
+"error.api.content.video.unavailable":"video tidak tersedia atau privat",
+"error.api.auth.jwt.missing":"instance cadangan meminta verifikasi"};
+return map[code]||code;}
+$("go").onclick=async()=>{const url=extractUrl($("url").value);
+if(!/^https?:\/\//i.test(url)){setStatus("Tempel link dulu ya, boleh sekalian teks share dari aplikasi, linknya kuambil sendiri.");return;}
+$("url").value=url;
 const platform=detect(url);$("platform").textContent=platform;
 $("go").disabled=true;$("results").innerHTML="";const errors=[];
-for(const inst of INSTANCES){try{setStatus("Mencoba instance "+inst.name+" untuk "+platform+"...");
-const d=await tryInstance(inst,url);
-setStatus("Berhasil lewat instance "+inst.name+". File siap di bawah.");
+const attempts=[{inst:INSTANCES[0]},{inst:INSTANCES[0],quality:"360"},...INSTANCES.slice(1).map(inst=>({inst}))];
+const seen=new Set();
+for(const at of attempts){const key=at.inst.name+(at.quality||"");
+if(seen.has(key))continue;seen.add(key);
+if(at.quality&&$("quality").value==="360")continue;
+try{setStatus("Mencoba jalur "+at.inst.name+(at.quality?" kualitas 360p":"")+" untuk "+platform+"...");
+const d=await tryInstance(at.inst,url,at.quality);
+setStatus("Berhasil lewat jalur "+at.inst.name+". Ketuk Download File di bawah.");
 await showResult(d,url,platform);$("go").disabled=false;return;}
-catch(e){errors.push(inst.name+": "+e.message);}}
-setStatus("Semua instance publik gagal untuk link ini.\n"+errors.join("\n")+"\nCoba lagi nanti, turunkan kualitas, atau pakai aplikasi Android Sedotan yang memakai yt-dlp langsung di HP.");
+catch(e){errors.push(at.inst.name+(at.quality?" 360p":"")+": "+plainError(e.message));}}
+setStatus("Belum berhasil untuk link ini.\n"+errors.join("\n")+"\nCoba tombol Coba Contoh TikTok untuk memastikan webnya jalan. Kalau contoh jalan tapi link kamu gagal, masalahnya di link atau platformnya, bukan di HP kamu. Aplikasi Android Sedotan memakai yt-dlp langsung di HP dan biasanya lebih kuat.");
 $("go").disabled=false;};
 </script></body></html>
